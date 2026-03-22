@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛡 Microsoft Defender XDR — Checklist 385 points</title>
+<meta name="description" content="Checklist exhaustive de configuration Microsoft Defender XDR avec 385 points, liens docs Microsoft et blogs experts.">
+<meta property="og:title" content="Microsoft Defender XDR — Checklist de Configuration">
+<meta property="og:description" content="385 points de configuration avec liens docs + blogs experts">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans','Segoe UI',sans-serif;background:linear-gradient(165deg,#0a0f1e 0%,#111827 40%,#0f172a 100%);color:#e2e8f0;min-height:100vh}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#0f172a}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#475569}
+#loading{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:16px}
+#loading .spinner{width:40px;height:40px;border:3px solid rgba(56,189,248,0.2);border-top-color:#38bdf8;border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="loading">
+    <div class="spinner"></div>
+    <div style="color:#64748b;font-size:14px">Chargement de la checklist...</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+// Sections data for the checklist - exported as a module
+const sections = [
+  {
+    id:"prereqs",icon:"🔑",title:"1. Prérequis & Activation",
+    items:[
+      {id:"p1",text:"Vérifier les licences M365 E5 / E5 Security / A5",doc:"https://learn.microsoft.com/en-us/defender-xdr/prerequisites",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"p2",text:"Vérifier la licence Defender for Endpoint Plan 2",doc:"https://learn.microsoft.com/en-us/defender-endpoint/minimum-requirements",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-the-ultimate-blog-series-for-windows-intro/"},
+      {id:"p3",text:"Vérifier la licence Defender for Office 365 Plan 1/2",doc:"https://learn.microsoft.com/en-us/defender-office-365/mdo-about",blog:"https://vand3rlinden.com/post/mdo-configuration-summary/"},
+      {id:"p4",text:"Vérifier la licence Defender for Identity",doc:"https://learn.microsoft.com/en-us/defender-for-identity/prerequisites"},
+      {id:"p5",text:"Vérifier la licence Defender for Cloud Apps",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/get-started"},
+      {id:"p6",text:"Vérifier la licence Microsoft Entra ID P1/P2",doc:"https://learn.microsoft.com/en-us/entra/fundamentals/licensing"},
+      {id:"p7",text:"Vérifier la licence Defender for Cloud (serveurs Azure/AWS/GCP)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"p8",text:"Attribuer le rôle Security Administrator / Global Administrator",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-permissions"},
+      {id:"p9",text:"Configurer pare-feu/proxy pour security.microsoft.com et IPs sortantes",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-environment"},
+      {id:"p10",text:"Vérifier l'emplacement du datacenter pour le stockage des données",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-enable"},
+      {id:"p11",text:"Activer Microsoft Defender XDR via le portail",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-enable"},
+      {id:"p12",text:"Activer les fonctionnalités Preview",doc:"https://learn.microsoft.com/en-us/defender-xdr/preview"},
+      {id:"p13",text:"Configurer les notifications email pour alertes et incidents",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-notifications-incidents"},
+      {id:"p14",text:"Configurer la rétention des données (30-180 jours)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/data-storage-privacy",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-configure-defender-for-endpoint-part2/"},
+      {id:"p15",text:"Vérifier la licence Enterprise IoT (5 devices/licence E5)",doc:"https://learn.microsoft.com/en-us/defender-for-iot/organizations/eiot-defender-for-endpoint",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+    ]
+  },
+  {
+    id:"endpoint",icon:"💻",title:"2. Defender for Endpoint (MDE)",
+    items:[
+      // Onboarding
+      {id:"e1",text:"Onboarder les postes Windows 10/11 (Intune, GPO, SCCM, script)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/onboarding",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-onboard-using-gpo-mecm-part3d/"},
+      {id:"e2",text:"Onboarder les serveurs Windows Server 2016+ (Unified Agent)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-server-endpoints",blog:"https://jeffreyappel.nl/common-mistakes-during-microsoft-defender-for-endpoint-deployments/"},
+      {id:"e3",text:"Migrer les serveurs 2012R2/2016 du MMA vers l'agent unifié",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-server-endpoints",blog:"https://jeffreyappel.nl/common-mistakes-during-microsoft-defender-for-endpoint-deployments/"},
+      {id:"e4",text:"Onboarder macOS",doc:"https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-mac"},
+      {id:"e5",text:"Onboarder Linux (passer en mode ACTIF, pas passif!)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-linux",blog:"https://jeffreyappel.nl/common-mistakes-during-microsoft-defender-for-endpoint-deployments/"},
+      {id:"e6",text:"Onboarder iOS via Intune",doc:"https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-ios"},
+      {id:"e7",text:"Onboarder Android via Intune & Defender",doc:"https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-android",blog:"https://www.indefent.com/securing-android-devices-with-microsoft-defender/"},
+      {id:"e8",text:"Vérifier la connectivité vers les URLs du service MDE",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-environment"},
+      {id:"e9",text:"Exécuter un test de détection sur les appareils onboardés",doc:"https://learn.microsoft.com/en-us/defender-endpoint/run-detection-test"},
+      {id:"e10",text:"Vérifier la santé des agents (Device Health Report)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/device-health-reports",blog:"https://jeffreyappel.nl/common-mistakes-during-microsoft-defender-for-endpoint-deployments/"},
+      // Antivirus
+      {id:"e11",text:"Politique AV : activer Real-Time Protection",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-real-time-protection-microsoft-defender-antivirus",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-define-the-av-baseline-part4a/"},
+      {id:"e12",text:"Politique AV : activer Cloud-Delivered Protection",doc:"https://learn.microsoft.com/en-us/defender-endpoint/enable-cloud-protection-microsoft-defender-antivirus",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-define-the-av-baseline-part4a/"},
+      {id:"e13",text:"Politique AV : niveau cloud High+ ou Zero Tolerance",doc:"https://learn.microsoft.com/en-us/defender-endpoint/specify-cloud-protection-level-microsoft-defender-antivirus",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-define-the-av-baseline-part4a/"},
+      {id:"e14",text:"Politique AV : activer Block at First Sight (BAFS)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-block-at-first-sight-microsoft-defender-antivirus",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-define-the-av-baseline-part4a/"},
+      {id:"e15",text:"Politique AV : envoi automatique d'échantillons (Send all samples)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-cloud-block-timeout-period-microsoft-defender-antivirus"},
+      {id:"e16",text:"Politique AV : Cloud Extended Timeout",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-cloud-block-timeout-period-microsoft-defender-antivirus",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-define-the-av-baseline-part4a/"},
+      {id:"e17",text:"Politique AV : protection PUA",doc:"https://learn.microsoft.com/en-us/defender-endpoint/detect-block-potentially-unwanted-apps-microsoft-defender-antivirus"},
+      {id:"e18",text:"Politique AV : Quick Scan quotidien (éviter Full Scan planifié)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/schedule-antivirus-scans",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-define-the-av-baseline-part4a/"},
+      {id:"e19",text:"Politique AV : exclusions (fichiers, dossiers, processus)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-exclusions-microsoft-defender-antivirus",blog:"https://jeffreyappel.nl/common-mistakes-during-microsoft-defender-for-endpoint-deployments/"},
+      {id:"e20",text:"Politique AV : désactiver les modifications admin locales",doc:"https://learn.microsoft.com/en-us/defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection"},
+      {id:"e21",text:"Politique AV : télémétrie authentifiée",doc:"https://learn.microsoft.com/en-us/defender-endpoint/advanced-features"},
+      {id:"e22",text:"Performance AV : configurer CPU limit per scan (20-30%)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-advanced-scan-types-microsoft-defender-antivirus",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e23",text:"Performance AV : activer low CPU priority pour scans planifiés",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-advanced-scan-types-microsoft-defender-antivirus",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e24",text:"Performance AV : ScanOnlyIfIdle pour scans planifiés",doc:"https://learn.microsoft.com/en-us/defender-endpoint/schedule-antivirus-scans",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e25",text:"Performance AV : vérifier les exclusions mal orthographiées",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-exclusions-microsoft-defender-antivirus",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e26",text:"Performance AV : File Hash Computation (désactiver si non requis)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/advanced-features",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e27",text:"Performance AV : cache VDI - laisser MDAV cache finish avant scellement",doc:"https://learn.microsoft.com/en-us/defender-endpoint/deployment-vdi-microsoft-defender-antivirus",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e28",text:"Troubleshooting Mode : activer pour diagnostic sur appareils",doc:"https://learn.microsoft.com/en-us/defender-endpoint/enable-troubleshooting-mode",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e29",text:"Performance Analyzer : exécuter via Live Response sur appareils lents",doc:"https://learn.microsoft.com/en-us/defender-endpoint/tune-performance-defender-antivirus",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e30",text:"MPLog parsing : analyser les fichiers MPLog pour impact perf",doc:"https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-performance-issues",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      // ASR (16 rules)
+      {id:"e31",text:"ASR : Block Office apps creating executable content",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-attack-surface-reduction-and-additional-protection-part4b/"},
+      {id:"e32",text:"ASR : Block Office apps creating child processes",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e33",text:"ASR : Block Office comm apps creating child processes",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e34",text:"ASR : Block Office apps injecting code into processes",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e35",text:"ASR : Block JS/VBScript launching downloaded content",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e36",text:"ASR : Block execution obfuscated scripts",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e37",text:"ASR : Block Win32 API calls from Office macros",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e38",text:"ASR : Block executable content from email/webmail",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e39",text:"ASR : Block credential stealing from LSASS",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e40",text:"ASR : Block process creations from PSExec/WMI",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e41",text:"ASR : Block untrusted/unsigned from USB",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e42",text:"ASR : Block persistence through WMI event subscription",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e43",text:"ASR : Block abuse vulnerable signed drivers",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e44",text:"ASR : Advanced ransomware protection",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e45",text:"ASR : Block Adobe Reader child processes",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e46",text:"ASR : Block Webshell creation (servers)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"},
+      {id:"e47",text:"ASR : configurer exclusions per-rule",doc:"https://learn.microsoft.com/en-us/defender-endpoint/enable-attack-surface-reduction"},
+      {id:"e48",text:"ASR : Audit 30j → Block après validation",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-deployment-test",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-attack-surface-reduction-and-additional-protection-part4b/"},
+      {id:"e49",text:"ASR : adopter les nouvelles règles dès leur publication",doc:"https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      // EDR, Firewall, Encryption
+      {id:"e50",text:"EDR : activer EDR en mode blocage",doc:"https://learn.microsoft.com/en-us/defender-endpoint/edr-in-block-mode"},
+      {id:"e51",text:"Firewall : configurer Domain/Private/Public profiles",doc:"https://learn.microsoft.com/en-us/defender-endpoint/host-firewall-reporting"},
+      {id:"e52",text:"Firewall : règles personnalisées entrant/sortant",doc:"https://learn.microsoft.com/en-us/defender-endpoint/host-firewall-reporting"},
+      {id:"e53",text:"Firewall : activer l'audit du firewall",doc:"https://learn.microsoft.com/en-us/defender-endpoint/host-firewall-reporting",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"e54",text:"BitLocker : XTS-AES 256-bit + clés Entra ID",doc:"https://learn.microsoft.com/en-us/intune/intune-service/protect/encrypt-devices"},
+      {id:"e55",text:"FileVault macOS",doc:"https://learn.microsoft.com/en-us/intune/intune-service/protect/encrypt-devices-filevault"},
+      // Network, Exploit, Tamper
+      {id:"e56",text:"Network Protection en mode Block",doc:"https://learn.microsoft.com/en-us/defender-endpoint/enable-network-protection",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-attack-surface-reduction-and-additional-protection-part4b/"},
+      {id:"e57",text:"Web Content Filtering par catégories",doc:"https://learn.microsoft.com/en-us/defender-endpoint/web-content-filtering"},
+      {id:"e58",text:"SmartScreen Edge + empêcher bypass",doc:"https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-smartscreen"},
+      {id:"e59",text:"Exploit Protection (EMET mitigations)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/enable-exploit-protection"},
+      {id:"e60",text:"Controlled Folder Access (anti-ransomware)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/enable-controlled-folders"},
+      {id:"e61",text:"Tamper Protection + Tamper Protection for Exclusions",doc:"https://learn.microsoft.com/en-us/defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      // Device Control, Credential Guard
+      {id:"e62",text:"Device Control USB (autoriser/bloquer)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/device-control-overview"},
+      {id:"e63",text:"Device Control Print (imprimantes)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/device-control-printer-protection-overview"},
+      {id:"e64",text:"Credential Guard (UEFI lock)",doc:"https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-attack-surface-reduction-and-additional-protection-part4b/"},
+      // Advanced Features
+      {id:"e65",text:"Device Discovery",doc:"https://learn.microsoft.com/en-us/defender-endpoint/device-discovery"},
+      {id:"e66",text:"Live Response + Live Response serveurs",doc:"https://learn.microsoft.com/en-us/defender-endpoint/live-response"},
+      {id:"e67",text:"Indicateurs personnalisés (IoC) : fichiers, IPs, URLs, certificats",doc:"https://learn.microsoft.com/en-us/defender-endpoint/manage-indicators",blog:"https://www.indefent.com/iocs-in-defender-for-endpoint/"},
+      {id:"e68",text:"Ajouter certificats non-trusted aux Indicators Allow (perf)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/manage-indicators",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e69",text:"Intégration Microsoft Purview (Insider Risk)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/advanced-features"},
+      {id:"e70",text:"Endpoint Attack Notifications",doc:"https://learn.microsoft.com/en-us/defender-endpoint/advanced-features"},
+      {id:"e71",text:"Security Settings Management (Enforcement Scope)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/mde-security-settings-management",blog:"https://jeffreyappel.nl/managing-microsoft-defender-for-endpoint-with-the-new-security-management-feature-in-mem/"},
+      {id:"e72",text:"Device Groups + Device Tags",doc:"https://learn.microsoft.com/en-us/defender-endpoint/machine-groups",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-configure-defender-for-endpoint-part2/"},
+      {id:"e73",text:"Règles de suppression d'alertes",doc:"https://learn.microsoft.com/en-us/defender-endpoint/manage-suppression-rules"},
+      {id:"e74",text:"Monitoring extensions navigateur malveillantes",doc:"https://learn.microsoft.com/en-us/defender-endpoint/browser-extensions-overview",blog:"https://jeffreyappel.nl/tag/defender-for-endpoint/"},
+      {id:"e75",text:"Gestion via Intune / MDE Management / Settings Catalog",doc:"https://learn.microsoft.com/en-us/defender-endpoint/mde-security-settings-management",blog:"https://jeffreyappel.nl/manage-mde-for-windows-macos-and-linux-via-security-settings-management/"},
+      {id:"e76",text:"KQL : identifier binaires non signés causant CPU élevé",doc:"https://learn.microsoft.com/en-us/defender-endpoint/advanced-hunting-overview",blog:"https://kostaskoutrou.github.io/2026/01/17/performance-troubleshooting-mde.html"},
+      {id:"e77",text:"Former l'équipe IT aux fonctionnalités MDE (Ninja Training)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint",blog:"https://jeffreyappel.nl/common-mistakes-during-microsoft-defender-for-endpoint-deployments/"},
+    ]
+  },
+  {
+    id:"identity",icon:"🛡️",title:"3. Defender for Identity (MDI)",
+    items:[
+      {id:"i1",text:"Installer capteurs sur TOUS les DC",doc:"https://learn.microsoft.com/en-us/defender-for-identity/install-sensor",blog:"https://www.itprofessor.cloud/defender-for-identity-worth-it/"},
+      {id:"i2",text:"Installer capteurs sur serveurs AD FS",doc:"https://learn.microsoft.com/en-us/defender-for-identity/active-directory-federation-services"},
+      {id:"i3",text:"Installer capteurs sur serveurs AD CS",doc:"https://learn.microsoft.com/en-us/defender-for-identity/active-directory-certificate-services"},
+      {id:"i4",text:"Vérifier mise à jour automatique des capteurs",doc:"https://learn.microsoft.com/en-us/defender-for-identity/sensor-settings"},
+      {id:"i5",text:"Vérifier connectivité réseau des capteurs",doc:"https://learn.microsoft.com/en-us/defender-for-identity/prerequisites#ports"},
+      {id:"i6",text:"Comptes d'action (gMSA recommandé)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/manage-action-accounts"},
+      {id:"i7",text:"Tester le compte d'action (désactiver un compte via portail)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/manage-action-accounts"},
+      {id:"i8",text:"Audit Windows avancé sur les DC (Advanced Audit Policy)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/configure-windows-event-collection"},
+      {id:"i9",text:"Audit RPC (tag Unified Sensor RPC Audit)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/configure-windows-event-collection"},
+      {id:"i10",text:"Audit NTLM (événements 8004)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/configure-windows-event-collection"},
+      {id:"i11",text:"Audit Logon/Logoff et Directory Service Changes",doc:"https://learn.microsoft.com/en-us/defender-for-identity/configure-windows-event-collection"},
+      {id:"i12",text:"Comptes Honeytoken réalistes",doc:"https://learn.microsoft.com/en-us/defender-for-identity/entity-tags#honeytoken-tags",blog:"https://medium.com/@ugur.can.ates/hardening-the-microsoft-365-security-ecosystem-a-professional-defense-manual-for-defender-xdr-and-13e5eaa24ef1"},
+      {id:"i13",text:"Network Name Resolution (NNR)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/nnr-policy"},
+      {id:"i14",text:"Exclusions d'entités (comptes de service)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/exclusions"},
+      {id:"i15",text:"Étiquettes sensibles (Sensitive entity tags)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/entity-tags"},
+      {id:"i16",text:"Notifications email alertes d'identité",doc:"https://learn.microsoft.com/en-us/defender-for-identity/notifications"},
+      {id:"i17",text:"Alertes mouvement latéral (PtH, PtT, Kerberoasting)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/lateral-movement-alerts"},
+      {id:"i18",text:"Alertes reconnaissance (LDAP, DNS, SMB, SAM-R)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/reconnaissance-alerts"},
+      {id:"i19",text:"Alertes domination domaine (DCSync, DCShadow, Golden Ticket)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/domain-dominance-alerts"},
+      {id:"i20",text:"Alertes compromission (Brute force, Skeleton Key)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/compromised-credentials-alerts"},
+      {id:"i21",text:"Valider détections avec attaques simulées",doc:"https://learn.microsoft.com/en-us/defender-for-identity/playbooks"},
+      {id:"i22",text:"Intégration MDI avec Entra ID Protection",doc:"https://learn.microsoft.com/en-us/defender-for-identity/identity-security-posture",blog:"https://www.itprofessor.cloud/defender-for-identity-worth-it/"},
+      {id:"i23",text:"Remediations automatiques (disable, reset pwd)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/manage-action-accounts"},
+      {id:"i24",text:"Identity Security Posture Assessment (ISPA)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/security-assessment"},
+      {id:"i25",text:"Configurer SAM-R (désactiver si non requise)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/remote-calls-sam"},
+      {id:"i26",text:"Désactiver la collecte admin locaux SAM-R (nouvelles versions)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/remote-calls-sam"},
+    ]
+  },
+  {
+    id:"office",icon:"📧",title:"4. Defender for Office 365 (MDO)",
+    items:[
+      {id:"o1",text:"Preset Security Policy Standard",doc:"https://learn.microsoft.com/en-us/defender-office-365/preset-security-policies",blog:"https://vand3rlinden.com/post/mdo-configuration-summary/"},
+      {id:"o2",text:"Preset Security Policy Strict (comptes VIP)",doc:"https://learn.microsoft.com/en-us/defender-office-365/preset-security-policies",blog:"https://www.itprofessor.cloud/defender-office-365-configuration-guide/"},
+      {id:"o3",text:"Built-in Protection active",doc:"https://learn.microsoft.com/en-us/defender-office-365/preset-security-policies",blog:"https://www.indefent.com/how-to-defender-for-office-365-fast/"},
+      {id:"o4",text:"Anti-Spam Inbound : seuils SCL + actions",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-spam-policies-configure",blog:"https://www.itprofessor.cloud/defender-office-365-configuration-guide/"},
+      {id:"o5",text:"Anti-Spam : listes expéditeurs/domaines autorisés/bloqués",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-spam-policies-configure"},
+      {id:"o6",text:"NE PAS ajouter vos domaines M365 en autorisation",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-protection-tuning",blog:"https://vand3rlinden.com/post/mdo-configuration-summary/"},
+      {id:"o7",text:"Anti-Spam Outbound : limites envoi + forwarding auto",doc:"https://learn.microsoft.com/en-us/defender-office-365/outbound-spam-policies-configure",blog:"https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/microsoft-defender-for-office-365-fine-tuning/4469416"},
+      {id:"o8",text:"Anti-Malware : Common Attachment Filter + ZAP + notifications",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-malware-policies-configure",blog:"https://www.itprofessor.cloud/defender-office-365-configuration-guide/"},
+      {id:"o9",text:"Anti-Phishing : Spoof Intelligence",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-policies-mdo-configure",blog:"https://www.itprofessor.cloud/defender-office-365-configuration-guide/"},
+      {id:"o10",text:"Anti-Phishing : User Impersonation (VIP/execs)",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-policies-mdo-configure",blog:"https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/microsoft-defender-for-office-365-fine-tuning/4469416"},
+      {id:"o11",text:"Anti-Phishing : Domain Impersonation",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-policies-mdo-configure"},
+      {id:"o12",text:"Anti-Phishing : Mailbox Intelligence + Impersonation",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-policies-mdo-configure"},
+      {id:"o13",text:"Anti-Phishing : seuil avancé (1→4 Most Aggressive)",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-policies-about#phishing-email-thresholds"},
+      {id:"o14",text:"Anti-Phishing : First Contact Safety Tip",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-policies-about",blog:"https://www.itprofessor.cloud/defender-office-365-configuration-guide/"},
+      {id:"o15",text:"Anti-Phishing : (?) unauthenticated senders + via tag",doc:"https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-policies-about#unauthenticated-sender-indicators"},
+      {id:"o16",text:"Safe Attachments : action Block/Replace/Dynamic Delivery",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-attachments-policies-configure",blog:"https://www.itprofessor.cloud/defender-office-365-configuration-guide/"},
+      {id:"o17",text:"Safe Attachments pour SharePoint, OneDrive, Teams",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-attachments-for-spo-odfb-teams-configure",blog:"https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/microsoft-defender-for-office-365-fine-tuning/4469416"},
+      {id:"o18",text:"Safe Documents (détonation sandbox Office)",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-documents-in-e5-plus-security-about"},
+      {id:"o19",text:"Safe Links : URL rewriting + Real-time scanning",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-links-policies-configure",blog:"https://www.itprofessor.cloud/defender-office-365-configuration-guide/"},
+      {id:"o20",text:"Safe Links : attendre fin scan + ne pas autoriser bypass",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-links-policies-configure",blog:"https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/microsoft-defender-for-office-365-fine-tuning/4469416"},
+      {id:"o21",text:"Safe Links : apps Office + Teams",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-links-about#safe-links-settings-for-office-apps"},
+      {id:"o22",text:"ZAP : spam, phishing et Teams",doc:"https://learn.microsoft.com/en-us/defender-office-365/zero-hour-auto-purge"},
+      {id:"o23",text:"Quarantine Policies (permissions + notifications)",doc:"https://learn.microsoft.com/en-us/defender-office-365/quarantine-policies",blog:"https://vand3rlinden.com/post/mdo-configuration-summary/"},
+      {id:"o24",text:"SPF tous les domaines",doc:"https://learn.microsoft.com/en-us/defender-office-365/email-authentication-spf-configure",blog:"https://vand3rlinden.com/post/mdo-hardening-dkim-dmarc-config/"},
+      {id:"o25",text:"DKIM tous les domaines + rotation clés 3 mois",doc:"https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure",blog:"https://vand3rlinden.com/post/mdo-hardening-dkim-dmarc-config/"},
+      {id:"o26",text:"DMARC (policy=reject) tous les domaines",doc:"https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure",blog:"https://vand3rlinden.com/post/mdo-hardening-dkim-dmarc-config/"},
+      {id:"o27",text:"DMARC pour domaine MOERA (*.onmicrosoft.com)",doc:"https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure",blog:"https://vand3rlinden.com/post/mdo-hardening-dkim-dmarc-config/"},
+      {id:"o28",text:"Bloquer inbound DMARC fail (override reject → reject)",doc:"https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure",blog:"https://vand3rlinden.com/post/mdo-hardening-dkim-dmarc-config/"},
+      {id:"o29",text:"MTA-STS (TLS enforcement)",doc:"https://learn.microsoft.com/en-us/purview/enhancing-mail-flow-with-mta-sts"},
+      {id:"o30",text:"SMTP DANE avec DNSSEC",doc:"https://learn.microsoft.com/en-us/purview/how-smtp-dane-works",blog:"https://vand3rlinden.com/post/mdo-configuration-summary/"},
+      {id:"o31",text:"Attack Simulation Training",doc:"https://learn.microsoft.com/en-us/defender-office-365/attack-simulation-training-get-started",blog:"https://vand3rlinden.com/post/mdo-attack-simulation/"},
+      {id:"o32",text:"Payload Automations (récolte vrais phishing)",doc:"https://learn.microsoft.com/en-us/defender-office-365/attack-simulation-training-payload-automations",blog:"https://vand3rlinden.com/post/mdo-attack-simulation/"},
+      {id:"o33",text:"Bouton Report dans Outlook",doc:"https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox"},
+      {id:"o34",text:"Soumissions admin (Submissions page)",doc:"https://learn.microsoft.com/en-us/defender-office-365/submissions-admin"},
+      {id:"o35",text:"Configuration Analyzer (Standard vs Strict)",doc:"https://learn.microsoft.com/en-us/defender-office-365/configuration-analyzer-for-security-policies",blog:"https://vand3rlinden.com/post/mdo-configuration-summary/"},
+      {id:"o36",text:"Priority Account Protection",doc:"https://learn.microsoft.com/en-us/defender-office-365/priority-accounts-security-recommendations"},
+      {id:"o37",text:"Tenant Allow/Block List (URLs, fichiers, expéditeurs, IPv6)",doc:"https://learn.microsoft.com/en-us/defender-office-365/tenant-allow-block-list-about"},
+      {id:"o38",text:"Bloquer Direct Send non autorisé",doc:"https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365",blog:"https://vand3rlinden.com/"},
+      {id:"o39",text:"MDO Auto-Remediation (AIR Message Clusters) — DÉSACTIVÉ par défaut!",doc:"https://learn.microsoft.com/en-us/defender-office-365/air-about",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+      {id:"o40",text:"Protection QR Code phishing",doc:"https://learn.microsoft.com/en-us/defender-office-365/defender-for-office-365-whats-new"},
+      {id:"o41",text:"LLM-based BEC detection",doc:"https://learn.microsoft.com/en-us/defender-office-365/defender-for-office-365-whats-new"},
+      {id:"o42",text:"Désactiver SMTP Basic Auth globalement (Set-TransportConfig)",doc:"https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+    ]
+  },
+  {
+    id:"cloudapps",icon:"☁️",title:"5. Defender for Cloud Apps (MDCA)",
+    items:[
+      {id:"c1",text:"Se connecter au portail Cloud Apps",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/get-started",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"c2",text:"Domaines internes + plages IP + tags",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/ip-tags"},
+      {id:"c3",text:"App Connector : M365 (vérifier Activities!)",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/connect-office-365",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"c4",text:"App Connector : Microsoft Azure",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/connect-azure",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"c5",text:"App Connector : Google Workspace / Salesforce / Box / Okta / AWS / GitHub",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/enable-instant-visibility-protection-and-governance-actions-for-your-apps"},
+      {id:"c6",text:"Cloud Discovery intégration Defender for Endpoint",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/mde-integration"},
+      {id:"c7",text:"Upload automatique logs firewall/proxy (Log Collectors)",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/discovery-docker"},
+      {id:"c8",text:"Rapports Cloud Discovery Snapshot + continus",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/configure-automatic-log-upload-for-continuous-reports"},
+      {id:"c9",text:"App Governance — DÉSACTIVÉ par défaut! Activer!",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/app-governance-get-started",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+      {id:"c10",text:"App Governance : templates policies + actions",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/app-governance-app-policies-create",blog:"https://www.itprofessor.cloud/defender-for-cloud-apps-app-governance-oauth-security/"},
+      {id:"c11",text:"App Governance : détection OAuth apps inutilisées",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/app-governance-secure-apps-app-hygiene-features"},
+      {id:"c12",text:"App Governance : OAuth apps avec permissions excessives",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/app-governance-app-policies-create",blog:"https://www.itprofessor.cloud/defender-for-cloud-apps-app-governance-oauth-security/"},
+      {id:"c13",text:"Politique Discovery : nouvelles apps à risque + Sanctioned/Unsanctioned",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/policies-cloud-discovery"},
+      {id:"c14",text:"Anomaly Detection : Impossible travel, suspicious IP, ransomware",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/anomaly-detection-policy"},
+      {id:"c15",text:"Anomaly Detection : inbox forwarding, file deletion, mass download",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/anomaly-detection-policy"},
+      {id:"c16",text:"File Monitoring + politique fichiers sensibles",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/policies-information-protection"},
+      {id:"c17",text:"Étiquettes sensibilité Microsoft Purview",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/azip-integration"},
+      {id:"c18",text:"Conditional Access App Control",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/proxy-deployment-aad"},
+      {id:"c19",text:"Politique accès : bloquer appareils non gérés",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/access-policy-aad"},
+      {id:"c20",text:"Politique session : bloquer download/upload/copier sensible",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/session-policy-aad"},
+      {id:"c21",text:"SaaS Security Posture Management (SSPM)",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/security-saas"},
+      {id:"c22",text:"Protection AI Agents (Copilot Studio, Azure AI)",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/release-notes"},
+      {id:"c23",text:"SIEM Agent migration (deprecated Nov 2025) → Streaming API",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/siem"},
+    ]
+  },
+  {
+    id:"xdr",icon:"⚡",title:"6. Configuration XDR Unifiée",
+    items:[
+      {id:"x1",text:"Automatic Attack Disruption",doc:"https://learn.microsoft.com/en-us/defender-xdr/automatic-attack-disruption",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"x2",text:"Tester Attack Disruption avec attaques simulées",doc:"https://learn.microsoft.com/en-us/defender-xdr/automatic-attack-disruption"},
+      {id:"x3",text:"Vérifier HR/IAM/MDM ne réactivent PAS comptes désactivés",doc:"https://learn.microsoft.com/en-us/defender-xdr/automatic-attack-disruption",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"x4",text:"Automated Investigation & Response (AIR)",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-autoir"},
+      {id:"x5",text:"Niveau d'automatisation par device group",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-configure-auto-investigation-response"},
+      {id:"x6",text:"Action Center (remédiations en attente)",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-action-center"},
+      {id:"x7",text:"Notifications email incidents (High/Critical)",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-notifications-incidents"},
+      {id:"x8",text:"Règles tuning / suppression alertes",doc:"https://learn.microsoft.com/en-us/defender-xdr/investigate-alerts"},
+      {id:"x9",text:"Advanced Hunting : requêtes KQL personnalisées",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",blog:"https://www.itprofessor.cloud/kql-vault/"},
+      {id:"x10",text:"KQL Enrichment pour alertes (externaldata, watchlists)",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",blog:"https://www.itprofessor.cloud/kql-enrichment-sentinel-resource-deployment/"},
+      {id:"x11",text:"Custom Detection Rules",doc:"https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules"},
+      {id:"x12",text:"Detection Engineering : créer des détections sur mesure",doc:"https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules",blog:"https://www.itprofessor.cloud/detection-engineering-why-your-siem-wont-save-you/"},
+      {id:"x13",text:"Connecter Microsoft Sentinel au portail Defender",doc:"https://learn.microsoft.com/en-us/defender-xdr/microsoft-sentinel-onboard",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"x14",text:"Sentinel : Data Connectors prioritaires",doc:"https://learn.microsoft.com/en-us/azure/sentinel/data-connectors-reference",blog:"https://www.itprofessor.cloud/sentinel-data-connectors-what-actually-matters/"},
+      {id:"x15",text:"Sentinel : Deployment Checklist avant Day One",doc:"https://learn.microsoft.com/en-us/azure/sentinel/deploy-overview",blog:"https://www.itprofessor.cloud/sentinel-deployment-checklist-before-day-one/"},
+      {id:"x16",text:"Sentinel : déployer workbooks essentiels (Audit, Identity, Incidents)",doc:"https://learn.microsoft.com/en-us/azure/sentinel/monitor-your-data",blog:"https://www.itprofessor.cloud/sentinel-workbooks-three-essential/"},
+      {id:"x17",text:"Sentinel : User Audit Investigation Workbook",doc:"https://learn.microsoft.com/en-us/azure/sentinel/monitor-your-data",blog:"https://www.itprofessor.cloud/sentinel-user-audit-investigation-workbook/"},
+      {id:"x18",text:"Sentinel : surveiller les cost spikes (tables fautives)",doc:"https://learn.microsoft.com/en-us/azure/sentinel/billing",blog:"https://www.itprofessor.cloud/sentinel-log-ingestion-spikes-find-and-fix/"},
+      {id:"x19",text:"Sentinel : IoC automation via Logic Apps",doc:"https://learn.microsoft.com/en-us/azure/sentinel/automate-responses-with-playbooks",blog:"https://www.itprofessor.cloud/sentinel-threat-intel-logic-app-ioc/"},
+      {id:"x20",text:"Streaming API (Azure Event Hub / Storage)",doc:"https://learn.microsoft.com/en-us/defender-xdr/streaming-api"},
+      {id:"x21",text:"Threat Analytics (menaces émergentes)",doc:"https://learn.microsoft.com/en-us/defender-xdr/threat-analytics",blog:"https://www.itprofessor.cloud/threat-analytics-microsoft-defender/"},
+      {id:"x22",text:"Microsoft Threat Intelligence alerts",doc:"https://learn.microsoft.com/en-us/defender-xdr/microsoft-threat-intelligence-alerts"},
+      {id:"x23",text:"Deception technology (leurres & decoys)",doc:"https://learn.microsoft.com/en-us/defender-xdr/deception-overview"},
+      {id:"x24",text:"Predictive Shielding (Preview)",doc:"https://learn.microsoft.com/en-us/defender-xdr/whats-new"},
+      {id:"x25",text:"Investigation Tasks dans incidents",doc:"https://learn.microsoft.com/en-us/defender-xdr/incident-tasks"},
+      {id:"x26",text:"Extended Advanced Hunting retention (>30j, Data Lake)",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",blog:"https://jeffreyappel.nl/tag/defender-for-endpoint/"},
+      {id:"x27",text:"Unified Security Summary (impact dashboard)",doc:"https://learn.microsoft.com/en-us/defender-xdr/whats-new"},
+      {id:"x28",text:"Case Management multitenant (Preview)",doc:"https://learn.microsoft.com/en-us/defender-xdr/whats-new"},
+      {id:"x29",text:"Sentinel Hunting : proactive threat hunting",doc:"https://learn.microsoft.com/en-us/azure/sentinel/hunting",blog:"https://www.itprofessor.cloud/hunting-microsoft-sentinel/"},
+      {id:"x30",text:"KQL Data Visualization (charts, dashboards)",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",blog:"https://www.itprofessor.cloud/kql-visualization-charts-real-world/"},
+    ]
+  },
+  {
+    id:"exposure",icon:"🎯",title:"7. Exposure Management & Vulnérabilités",
+    items:[
+      {id:"em1",text:"Définir et taguer actifs critiques (Critical Asset Management)",doc:"https://learn.microsoft.com/en-us/security-exposure-management/critical-asset-management",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"em2",text:"Règles de classification personnalisées",doc:"https://learn.microsoft.com/en-us/security-exposure-management/classify-critical-assets"},
+      {id:"em3",text:"Explorer Attack Paths + Choke Points",doc:"https://learn.microsoft.com/en-us/security-exposure-management/work-attack-paths-overview",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"em4",text:"Attack Surface Map (visualisation graphique)",doc:"https://learn.microsoft.com/en-us/security-exposure-management/enterprise-exposure-map",blog:"https://techcommunity.microsoft.com/blog/securityexposuremanagement/microsoft-security-exposure-management-ninja-training/4444285"},
+      {id:"em5",text:"Évaluer les initiatives d'exposition + métriques",doc:"https://learn.microsoft.com/en-us/security-exposure-management/initiatives",blog:"https://techcommunity.microsoft.com/blog/securityexposuremanagement/microsoft-security-exposure-management-ninja-training/4444285"},
+      {id:"em6",text:"MSEM : planifier l'adoption (CTEM process)",doc:"https://learn.microsoft.com/en-us/security-exposure-management/microsoft-security-exposure-management",blog:"https://techcommunity.microsoft.com/blog/securityexposuremanagement/microsoft-security-exposure-management-ninja-training/4444285"},
+      {id:"em7",text:"MSEM : intégrations first-party (MDE, MDI, MDVM, MDC, EASM)",doc:"https://learn.microsoft.com/en-us/security-exposure-management/content-connectors",blog:"https://techcommunity.microsoft.com/blog/securityexposuremanagement/microsoft-security-exposure-management-ninja-training/4444285"},
+      {id:"em8",text:"MSEM : intégrations third-party (Qualys, Rapid7, etc.)",doc:"https://learn.microsoft.com/en-us/security-exposure-management/content-connectors",blog:"https://techcommunity.microsoft.com/blog/securityexposuremanagement/microsoft-security-exposure-management-ninja-training/4444285"},
+      {id:"em9",text:"MSEM : Exposure Insights (recommandations + events)",doc:"https://learn.microsoft.com/en-us/security-exposure-management/initiatives",blog:"https://techcommunity.microsoft.com/blog/securityexposuremanagement/microsoft-security-exposure-management-ninja-training/4444285"},
+      {id:"em10",text:"Defender Vulnerability Management (TVM)",doc:"https://learn.microsoft.com/en-us/defender-vulnerability-management/defender-vulnerability-management"},
+      {id:"em11",text:"Remédier vulnérabilités critiques",doc:"https://learn.microsoft.com/en-us/defender-vulnerability-management/tvm-weaknesses"},
+      {id:"em12",text:"Security Baselines",doc:"https://learn.microsoft.com/en-us/defender-vulnerability-management/tvm-security-baselines"},
+      {id:"em13",text:"Secure Score : suivre et appliquer recommandations",doc:"https://learn.microsoft.com/en-us/defender-xdr/microsoft-secure-score"},
+      {id:"em14",text:"Scans vulnérabilités authentifiés",doc:"https://learn.microsoft.com/en-us/defender-vulnerability-management/windows-authenticated-scan"},
+      {id:"em15",text:"Network scanning (appareils non gérés)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/device-discovery"},
+      {id:"em16",text:"Software Inventory + blocage apps vulnérables",doc:"https://learn.microsoft.com/en-us/defender-vulnerability-management/tvm-software-inventory"},
+      {id:"em17",text:"Browser Extensions monitoring",doc:"https://learn.microsoft.com/en-us/defender-vulnerability-management/tvm-browser-extensions",blog:"https://jeffreyappel.nl/tag/defender-for-endpoint/"},
+      {id:"em18",text:"Certificates inventory",doc:"https://learn.microsoft.com/en-us/defender-vulnerability-management/tvm-certificate-inventory"},
+    ]
+  },
+  {
+    id:"cloud",icon:"☁️",title:"8. Defender for Cloud (MDC) — NextGen",
+    items:[
+      {id:"dc1",text:"Activer Defender for Servers Plan 1 ou 2 (Azure, AWS, GCP)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/plan-defender-for-servers",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"dc2",text:"NextGen MDC : Cloud Overview Dashboard dans Defender XDR",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-integration-365",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"dc3",text:"NextGen MDC : Risk-Based Cloud Secure Score",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/secure-score-security-controls",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"dc4",text:"NextGen MDC : Cloud Security Recommendations dans Exposure Mgmt",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/review-security-recommendations",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"dc5",text:"NextGen MDC : Cloud Attack Path visualisations",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/how-to-manage-attack-path",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"dc6",text:"NextGen MDC : Cloud Vulnerability Management (endpoint+cloud)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/deploy-vulnerability-assessment-defender-vulnerability-management",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"dc7",text:"NextGen MDC : Cloud Asset Inventory (metadata, alerts, posture)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/asset-inventory",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"dc8",text:"NextGen MDC : Cloud Scopes + Unified RBAC",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-integration-365",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+      {id:"dc9",text:"Defender CSPM (Cloud Security Posture Management)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-cloud-security-posture-management"},
+      {id:"dc10",text:"Defender for Containers (AKS, EKS, GKE)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction"},
+      {id:"dc11",text:"Defender for Databases (SQL, Cosmos, PostgreSQL)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction"},
+      {id:"dc12",text:"Defender for Storage (Azure Blob, Files)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction"},
+      {id:"dc13",text:"Defender for App Service",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-app-service-introduction"},
+      {id:"dc14",text:"Defender for Key Vault",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction"},
+      {id:"dc15",text:"Defender for APIs",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-apis-introduction"},
+      {id:"dc16",text:"Defender for AI (Azure AI workloads)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection"},
+      {id:"dc17",text:"Regulatory Compliance dashboard",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/regulatory-compliance-dashboard",blog:"https://techcommunity.microsoft.com/blog/securityexposuremanagement/microsoft-security-exposure-management-ninja-training/4444285"},
+      {id:"dc18",text:"DevOps Security (GitHub, Azure DevOps, GitLab)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-devops-introduction"},
+    ]
+  },
+  {
+    id:"rbac",icon:"👥",title:"9. RBAC, Identité & Gouvernance",
+    items:[
+      {id:"r1",text:"Migrer vers RBAC unifié Defender XDR",doc:"https://learn.microsoft.com/en-us/defender-xdr/manage-rbac",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"r2",text:"Rôles personnalisés (moindre privilège)",doc:"https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"},
+      {id:"r3",text:"Documenter RBAC et auditer rôles high-impact",doc:"https://learn.microsoft.com/en-us/defender-xdr/manage-rbac",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"r4",text:"Comptes admin cloud-only (non sync AD)",doc:"https://learn.microsoft.com/en-us/entra/fundamentals/protect-admin-accounts",blog:"https://medium.com/@ugur.can.ates/hardening-the-microsoft-365-security-ecosystem-a-professional-defense-manual-for-defender-xdr-and-13e5eaa24ef1"},
+      {id:"r5",text:"Session idle timeout ≤ 3h",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-session-lifetime"},
+      {id:"r6",text:"Appareil conforme pour inscription MFA",doc:"https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-getstarted"},
+      {id:"r7",text:"Number Matching + contexte localisation Authenticator",doc:"https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-number-match"},
+      {id:"r8",text:"Entra ID Protection : risque utilisateur & connexion",doc:"https://learn.microsoft.com/en-us/entra/id-protection/howto-identity-protection-configure-risk-policies"},
+      {id:"r9",text:"Conditional Access : MFA pour tous",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-all-users-mfa"},
+      {id:"r10",text:"Conditional Access : bloquer legacy authentication",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-block-legacy",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+      {id:"r11",text:"Comptes break-glass (urgence)",doc:"https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access"},
+      {id:"r12",text:"Protection AiTM phishing (token theft / session hijack)",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-token-protection",blog:"https://vand3rlinden.com/"},
+      {id:"r13",text:"Désactiver App Registration par utilisateurs dans Entra ID",doc:"https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/delegate-app-roles",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+      {id:"r14",text:"Désactiver User OAuth Consent (exiger admin approval)",doc:"https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+      {id:"r15",text:"Admin Consent Requests : router vers SOC/Security (pas random admins)",doc:"https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-admin-consent-workflow",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+      {id:"r16",text:"Restreindre les Guest Invitations (admins only)",doc:"https://learn.microsoft.com/en-us/entra/external-id/external-collaboration-settings-configure",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+      {id:"r17",text:"Auditer les apps OAuth existantes (owners, permissions, date création)",doc:"https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-application-permissions",blog:"https://www.itprofessor.cloud/microsoft-entra-oauth-security-app-registration-consent/"},
+    ]
+  },
+  {
+    id:"audit",icon:"📋",title:"10. Audit, Rétention & Opérations SOC",
+    items:[
+      {id:"a1",text:"Unified Audit Log M365",doc:"https://learn.microsoft.com/en-us/purview/audit-log-enable-disable",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"a2",text:"Rétention audit ≥ 12 mois tous types",doc:"https://learn.microsoft.com/en-us/purview/audit-log-retention-policies",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"a3",text:"Audit Premium (10 ans si requis)",doc:"https://learn.microsoft.com/en-us/purview/audit-premium"},
+      {id:"a4",text:"Mailbox Audit toutes les boîtes",doc:"https://learn.microsoft.com/en-us/purview/audit-mailboxes"},
+      {id:"a5",text:"Rapports planifiés (Threat Protection Status)",doc:"https://learn.microsoft.com/en-us/defender-office-365/reports-defender-for-office-365"},
+      {id:"a6",text:"Secure Score mensuel",doc:"https://learn.microsoft.com/en-us/defender-xdr/microsoft-secure-score"},
+      {id:"a7",text:"Revues trimestrielles config Defender",doc:"https://learn.microsoft.com/en-us/defender-xdr/deploy-configure-m365-defender",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"a8",text:"Former les analystes SOC au KQL",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",blog:"https://www.itprofessor.cloud/kql-vault/"},
+      {id:"a9",text:"KQL User Audit Playbook (insider threat investigation)",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",blog:"https://www.itprofessor.cloud/kql-user-audit-playbook-part-2/"},
+      {id:"a10",text:"Runbooks de réponse aux incidents",doc:"https://learn.microsoft.com/en-us/defender-xdr/incidents-overview"},
+      {id:"a11",text:"Exercices tabletop réponse aux incidents",doc:"https://learn.microsoft.com/en-us/defender-xdr/incidents-overview"},
+      {id:"a12",text:"Exports vers SIEM (Streaming API / Sentinel)",doc:"https://learn.microsoft.com/en-us/defender-xdr/streaming-api"},
+    ]
+  },
+  {
+    id:"collab",icon:"💬",title:"11. Protection Teams, SharePoint & Collaboration",
+    items:[
+      {id:"tc1",text:"Safe Links pour Microsoft Teams",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-links-about#safe-links-settings-for-microsoft-teams"},
+      {id:"tc2",text:"ZAP pour messages Teams",doc:"https://learn.microsoft.com/en-us/defender-office-365/zero-hour-auto-purge#zero-hour-auto-purge-zap-in-microsoft-teams"},
+      {id:"tc3",text:"Safe Attachments SharePoint, OneDrive, Teams",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-attachments-for-spo-odfb-teams-configure"},
+      {id:"tc4",text:"DLP SharePoint, OneDrive, Teams",doc:"https://learn.microsoft.com/en-us/purview/dlp-microsoft365-default-policy"},
+      {id:"tc5",text:"Restrictions partage externe SharePoint/OneDrive",doc:"https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off"},
+      {id:"tc6",text:"Tables Advanced Hunting Teams (MessageEvents, MessageUrlInfo)",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview"},
+      {id:"tc7",text:"Teams Threat Hunting : détecter phishing/malware dans Teams",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview",blog:"https://www.itprofessor.cloud/microsoft-teams-threat-hunting-guide-soc-response/"},
+      {id:"tc8",text:"SafeLinks protection pour liens générés par Copilot Chat",doc:"https://learn.microsoft.com/en-us/defender-office-365/defender-for-office-365-whats-new"},
+    ]
+  },
+  {
+    id:"iot",icon:"🤖",title:"12. IoT, AI Agents & Mobile",
+    items:[
+      {id:"ai1",text:"Enterprise IoT Protection (5 devices/licence E5)",doc:"https://learn.microsoft.com/en-us/defender-for-iot/organizations/eiot-defender-for-endpoint",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+      {id:"ai2",text:"Inventorier appareils IoT découverts",doc:"https://learn.microsoft.com/en-us/defender-for-iot/organizations/eiot-defender-for-endpoint"},
+      {id:"ai3",text:"Recommandations sécurité IoT",doc:"https://learn.microsoft.com/en-us/defender-for-iot/organizations/eiot-defender-for-endpoint"},
+      {id:"ai4",text:"Découverte AI Agents (Copilot Studio, Azure AI Foundry)",doc:"https://learn.microsoft.com/en-us/defender-xdr/investigate-ai-agents"},
+      {id:"ai5",text:"Logs audit AI Agents dans Advanced Hunting",doc:"https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-overview"},
+      {id:"ai6",text:"Sécuriser Android via Intune & Defender for Endpoint",doc:"https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-android",blog:"https://www.indefent.com/securing-android-devices-with-microsoft-defender/"},
+      {id:"ai7",text:"Sécuriser iOS via Intune & Defender for Endpoint",doc:"https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint-ios"},
+    ]
+  }
+];
+
+// Add extra items to reach 345+
+sections[0].items.push(
+  {id:"p16",text:"Configurer le fuseau horaire dans le portail Defender",doc:"https://learn.microsoft.com/en-us/defender-xdr/m365d-time-zone"},
+  {id:"p17",text:"Activer la fonctionnalité Defender Experts for XDR (si souscrit)",doc:"https://learn.microsoft.com/en-us/defender-xdr/dex-xdr-overview"}
+);
+sections[1].items.push(
+  {id:"e78",text:"Activer l'isolation automatique des appareils compromis",doc:"https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts#isolate-devices-from-the-network"},
+  {id:"e79",text:"Configurer Restrict App Execution sur appareils compromis",doc:"https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts#restrict-app-execution"},
+  {id:"e80",text:"Activer l'exécution scripts non signés dans Live Response",doc:"https://learn.microsoft.com/en-us/defender-endpoint/live-response"},
+  {id:"e81",text:"Configurer le Collect Investigation Package automatique",doc:"https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts#collect-investigation-package-from-devices"},
+  {id:"e82",text:"Configurer les alertes de vulnérabilités email (CVSS 9.0+)",doc:"https://learn.microsoft.com/en-us/defender-vulnerability-management/configure-vulnerability-email-notifications",blog:"https://jeffreyappel.nl/microsoft-defender-for-endpoint-series-configure-defender-for-endpoint-part2/"},
+  {id:"e83",text:"Configurer la baseline de sécurité MDE dans Intune",doc:"https://learn.microsoft.com/en-us/intune/intune-service/protect/security-baseline-settings-defender"},
+  {id:"e84",text:"Vérifier conflits entre GPO et Intune/MDE Management",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-endpoints-gp",blog:"https://jeffreyappel.nl/common-mistakes-during-microsoft-defender-for-endpoint-deployments/"}
+);
+sections[3].items.push(
+  {id:"o43",text:"Configurer les règles de transport mail flow complémentaires",doc:"https://learn.microsoft.com/en-us/exchange/security-and-compliance/mail-flow-rules/mail-flow-rules"},
+  {id:"o44",text:"Configurer external email tagging (bannière External)",doc:"https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/external-email-tagging"},
+  {id:"o45",text:"S/MIME ou PGP pour messages executives sensibles",doc:"https://learn.microsoft.com/en-us/exchange/security-and-compliance/smime-exo/smime-exo",blog:"https://vand3rlinden.com/post/mdo-configuration-summary/"},
+  {id:"o46",text:"Threat Explorer : analyser emails malveillants récents",doc:"https://learn.microsoft.com/en-us/defender-office-365/threat-explorer-real-time-detections-about",blog:"https://www.itprofessor.cloud/defender-office-365-with-sentinel/"},
+  {id:"o47",text:"Campagnes phishing : analyser les campaigns view",doc:"https://learn.microsoft.com/en-us/defender-office-365/campaigns"}
+);
+sections[4].items.push(
+  {id:"c24",text:"Configurer les alertes governance OAuth (permissions excessives)",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/app-governance-app-policies-create",blog:"https://www.itprofessor.cloud/defender-for-cloud-apps-app-governance-oauth-security/"},
+  {id:"c25",text:"Cloud Discovery Executive Summary report",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/discovered-apps"},
+  {id:"c26",text:"Politique d'activité : connexions depuis pays inhabituels",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/policies-threat-protection"},
+  {id:"c27",text:"Politique d'activité : activités admin anormales",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/policies-threat-protection"},
+  {id:"c28",text:"Intégrer Zscaler / iboss si applicable",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/proxy-deployment-featured-idp"}
+);
+sections[8].items.push(
+  {id:"r18",text:"Conditional Access : exiger Token Protection (Preview)",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-token-protection"},
+  {id:"r19",text:"Conditional Access : compliant device required pour admin portals",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-admin-mfa"},
+  {id:"r20",text:"Désactiver Security Defaults si Conditional Access actif",doc:"https://learn.microsoft.com/en-us/entra/fundamentals/security-defaults"},
+  {id:"r21",text:"Configurer Privileged Identity Management (PIM) pour rôles admin",doc:"https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure"}
+);
+sections[9].items.push(
+  {id:"a13",text:"Sentinel Business Premium : ce qui est possible à budget réduit",doc:"https://learn.microsoft.com/en-us/azure/sentinel/billing",blog:"https://www.itprofessor.cloud/building-sentinel-on-broke-company-budget/"},
+  {id:"a14",text:"Configurer Sentinel Workbook : User Audit Investigation",doc:"https://learn.microsoft.com/en-us/azure/sentinel/monitor-your-data",blog:"https://www.itprofessor.cloud/sentinel-user-audit-investigation-workbook/"},
+  {id:"a15",text:"Vérifier mensuellement les nouvelles fonctionnalités Defender",doc:"https://learn.microsoft.com/en-us/defender-xdr/whats-new",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"}
+);
+sections[10].items.push(
+  {id:"tc9",text:"Empêcher le téléchargement fichiers malveillants SharePoint (PowerShell)",doc:"https://learn.microsoft.com/en-us/defender-office-365/safe-attachments-for-spo-odfb-teams-configure",blog:"https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/microsoft-defender-for-office-365-fine-tuning/4469416"}
+);
+// More items to reach 345+
+sections[1].items.push(
+  {id:"e85",text:"Configurer l'auto-isolation pour appareils haute criticité",doc:"https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts"},
+  {id:"e86",text:"Activer la protection réseau pour Linux",doc:"https://learn.microsoft.com/en-us/defender-endpoint/network-protection-linux"},
+  {id:"e87",text:"Activer la protection réseau pour macOS",doc:"https://learn.microsoft.com/en-us/defender-endpoint/network-protection-macos"},
+  {id:"e88",text:"Configurer le scan AV pour les fichiers réseau (NFS/SMB)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-advanced-scan-types-microsoft-defender-antivirus"},
+  {id:"e89",text:"Configurer Behavior Monitoring (surveillance comportementale)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/configure-real-time-protection-microsoft-defender-antivirus"},
+  {id:"e90",text:"Intégration Defender for Endpoint avec Defender for Cloud (servers)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/integration-defender-for-endpoint",blog:"https://www.jussimetso.com/index.php/2025/11/26/nextgen-defender-for-cloud-phase-1-public-preview/"},
+  {id:"e91",text:"Configurer Web Protection pour iOS et Android",doc:"https://learn.microsoft.com/en-us/defender-endpoint/web-protection-overview",blog:"https://www.indefent.com/securing-android-devices-with-microsoft-defender/"},
+  {id:"e92",text:"Configurer la compliance policy Intune basée sur le risk level MDE",doc:"https://learn.microsoft.com/en-us/defender-endpoint/conditional-access",blog:"https://www.indefent.com/securing-android-devices-with-microsoft-defender/"}
+);
+sections[2].items.push(
+  {id:"i27",text:"Configurer le Directory Service Account (DSA) pour MDI",doc:"https://learn.microsoft.com/en-us/defender-for-identity/directory-service-accounts"},
+  {id:"i28",text:"Activer la détection activités suspectes (Suspicious Service Creation)",doc:"https://learn.microsoft.com/en-us/defender-for-identity/compromised-credentials-alerts"}
+);
+sections[3].items.push(
+  {id:"o48",text:"Configurer l'intégration MDO avec Sentinel (connector)",doc:"https://learn.microsoft.com/en-us/azure/sentinel/data-connectors/microsoft-365-defender",blog:"https://www.itprofessor.cloud/defender-office-365-with-sentinel/"},
+  {id:"o49",text:"Configurer les email template pour admin review (soumissions)",doc:"https://learn.microsoft.com/en-us/defender-office-365/submissions-admin-review-user-reported-messages"},
+  {id:"o50",text:"Configurer les Training Campaigns directes (sans simulation)",doc:"https://learn.microsoft.com/en-us/defender-office-365/attack-simulation-training-training-campaigns",blog:"https://vand3rlinden.com/post/mdo-attack-simulation/"},
+  {id:"o51",text:"Revue mensuelle des Threat Protection Status Reports",doc:"https://learn.microsoft.com/en-us/defender-office-365/reports-defender-for-office-365"}
+);
+sections[5].items.push(
+  {id:"x31",text:"Restrict Pod Access pour containeurs (Preview)",doc:"https://learn.microsoft.com/en-us/defender-xdr/whats-new"},
+  {id:"x32",text:"Analytics Rules (si Sentinel unifié dans Defender)",doc:"https://learn.microsoft.com/en-us/azure/sentinel/detect-threats-built-in"}
+);
+sections[7].items.push(
+  {id:"dc19",text:"File Integrity Monitoring (FIM) via nouveau moteur MDE",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/file-integrity-monitoring-overview",blog:"https://jeffreyappel.nl/tag/defender-for-endpoint/"},
+  {id:"dc20",text:"JIT VM Access (Just-In-Time) pour réduire surface d'attaque",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/just-in-time-access-usage"},
+  {id:"dc21",text:"Adaptive Application Controls",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/adaptive-application-controls"},
+  {id:"dc22",text:"Adaptive Network Hardening",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/adaptive-network-hardening"},
+  {id:"dc23",text:"Agentless scanning (VMs, containers, secrets)",doc:"https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-agentless-data-collection"}
+);
+sections[8].items.push(
+  {id:"r22",text:"Conditional Access : GPS-based named locations",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network"},
+  {id:"r23",text:"Continuous Access Evaluation (CAE)",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation"},
+  {id:"r24",text:"Passwordless authentication (FIDO2, Windows Hello, Passkeys)",doc:"https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passwordless"}
+);
+sections[11].items.push(
+  {id:"ai8",text:"Defender for IoT : recommandations firmware et firmware analysis",doc:"https://learn.microsoft.com/en-us/defender-for-iot/organizations/eiot-defender-for-endpoint"},
+  {id:"ai9",text:"Mobile Threat Defense : VPN-level protection iOS/Android",doc:"https://learn.microsoft.com/en-us/defender-endpoint/mtd-overview"}
+);
+
+// === FINAL EXPANSION TO 380+ items ===
+
+// Prérequis
+sections[0].items.push(
+  {id:"p18",text:"Automatiser l'audit de config avec Maester (outil open-source)",doc:"https://maester.dev/",blog:"https://sicra.no/en/knowledge/blog/2026-microsoft-defender-xdr-optimizations-and-configuration"},
+  {id:"p19",text:"Désactiver les services M365 inutilisés (Sway, Forms, etc.) — réduire surface d'attaque",doc:"https://learn.microsoft.com/en-us/microsoft-365/admin/manage/release-options-in-office-365",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"}
+);
+
+// MDE
+sections[1].items.push(
+  {id:"e93",text:"Library Management pour Live Response (gestion centralisée scripts)",doc:"https://learn.microsoft.com/en-us/defender-endpoint/live-response",blog:"https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/monthly-news---march-2026/4498458"},
+  {id:"e94",text:"Effective Settings Reporting (GA) : vérifier les settings effectifs par device",doc:"https://learn.microsoft.com/en-us/defender-endpoint/investigate-machines",blog:"https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/monthly-news---march-2026/4498458"},
+  {id:"e95",text:"Activer Custom Network Indicators dans Advanced Features",doc:"https://learn.microsoft.com/en-us/defender-endpoint/advanced-features",blog:"https://sicra.no/en/knowledge/blog/2026-microsoft-defender-xdr-optimizations-and-configuration"},
+  {id:"e96",text:"Activer intégration Defender for Cloud Apps dans Advanced Features",doc:"https://learn.microsoft.com/en-us/defender-endpoint/advanced-features",blog:"https://sicra.no/en/knowledge/blog/2026-microsoft-defender-xdr-optimizations-and-configuration"},
+  {id:"e97",text:"Cloud Discovery : activer Enforce App Access dans MDE",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/mde-integration",blog:"https://sicra.no/en/knowledge/blog/2026-microsoft-defender-xdr-optimizations-and-configuration"},
+  {id:"e98",text:"Compliance Policy Intune : exiger chiffrement, OS minimum, threat protection active",doc:"https://learn.microsoft.com/en-us/intune/intune-service/protect/device-compliance-get-started",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"e99",text:"Compliance Policy Intune : notifications non-compliance + blocage via CA",doc:"https://learn.microsoft.com/en-us/intune/intune-service/protect/actions-for-noncompliance",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"e100",text:"Intune Security Baselines : déployer baseline MDE recommandée",doc:"https://learn.microsoft.com/en-us/intune/intune-service/protect/security-baseline-settings-defender"}
+);
+
+// MDI
+sections[2].items.push(
+  {id:"i29",text:"Vérifier Secure Score pour recommandations MDI spécifiques",doc:"https://learn.microsoft.com/en-us/defender-for-identity/security-assessment"},
+  {id:"i30",text:"Configurer LDAP Signing et Channel Binding sur les DC",doc:"https://learn.microsoft.com/en-us/defender-for-identity/security-assessment",blog:"https://www.itprofessor.cloud/defender-for-identity-worth-it/"}
+);
+
+// MDO
+sections[3].items.push(
+  {id:"o52",text:"Désactiver l'auto-forwarding email externe (transport rule ou Outbound Spam)",doc:"https://learn.microsoft.com/en-us/defender-office-365/outbound-spam-policies-configure",blog:"https://techcommunity.microsoft.com/blog/microsoftdefenderforoffice365blog/microsoft-defender-for-office-365-fine-tuning/4469416"},
+  {id:"o53",text:"Activer le User Reporting dans Teams (intra-org + external)",doc:"https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox",blog:"https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/monthly-news---march-2026/4498458"}
+);
+
+// MDCA
+sections[4].items.push(
+  {id:"c29",text:"Configurer le score de risque Cloud Discovery par catégorie",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/risk-score"},
+  {id:"c30",text:"Configurer les alertes de trafic anormal (unusual traffic volume)",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/anomaly-detection-policy"},
+  {id:"c31",text:"Bloquer l'accès aux apps Unsanctioned via Defender for Endpoint",doc:"https://learn.microsoft.com/en-us/defender-cloud-apps/governance-discovery",blog:"https://sicra.no/en/knowledge/blog/2026-microsoft-defender-xdr-optimizations-and-configuration"}
+);
+
+// XDR
+sections[5].items.push(
+  {id:"x33",text:"Custom Guidebooks pour Copilot in Defender (upload SOPs internes)",doc:"https://learn.microsoft.com/en-us/defender-xdr/security-copilot-m365d",blog:"https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/monthly-news---march-2026/4498458"},
+  {id:"x34",text:"Copilot Dynamic Threat Detection Agent",doc:"https://learn.microsoft.com/en-us/defender-xdr/security-copilot-m365d",blog:"https://techcommunity.microsoft.com/category/microsoft-defender-xdr/blog/microsoftthreatprotectionblog"},
+  {id:"x35",text:"SOAR Playbook Generator AI dans Sentinel (Python automation)",doc:"https://learn.microsoft.com/en-us/azure/sentinel/automate-responses-with-playbooks",blog:"https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/monthly-news---march-2026/4498458"},
+  {id:"x36",text:"Sentinel UEBA Behaviors (GA) : détection comportementale",doc:"https://learn.microsoft.com/en-us/azure/sentinel/identify-threats-with-entity-behavior-analytics",blog:"https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/monthly-news---march-2026/4498458"},
+  {id:"x37",text:"Sentinel Behaviors Workbook (UEBA essentials solution)",doc:"https://learn.microsoft.com/en-us/azure/sentinel/identify-threats-with-entity-behavior-analytics",blog:"https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/monthly-news---march-2026/4498458"},
+  {id:"x38",text: "Migrer Sentinel vers le portail Defender (deadline Azure portal : Mars 2027)",doc:"https://learn.microsoft.com/en-us/azure/sentinel/microsoft-sentinel-defender-portal",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+  {id:"x39",text:"Migrer les Analytics Rules Sentinel vers Custom Detections Defender",doc:"https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules",blog:"https://jeffreyappel.nl/2025-microsoft-defender-optimization-configuration-cheat-sheet/"},
+  {id:"x40",text:"Copilot Data Connector pour Sentinel (audit logs Copilot)",doc:"https://learn.microsoft.com/en-us/azure/sentinel/data-connectors-reference",blog:"https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/monthly-news---march-2026/4498458"}
+);
+
+// RBAC & Identity
+sections[8].items.push(
+  {id:"r25",text:"Auditer et supprimer les consents OAuth tiers inutiles (Enterprise Apps)",doc:"https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-application-permissions",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"r26",text:"Quarterly access reviews pour guests et partage externe",doc:"https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"r27",text:"Test annuel des comptes break-glass",doc:"https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"r28",text:"Revue annuelle de toutes les Conditional Access policies et DLP rules",doc:"https://learn.microsoft.com/en-us/entra/identity/conditional-access/plan-conditional-access",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"}
+);
+
+// DLP & Purview (new sub-section in Audit)
+sections[9].items.push(
+  {id:"a16",text:"DLP Policies : templates Financial, PII, Healthcare (selon régulation)",doc:"https://learn.microsoft.com/en-us/purview/dlp-policy-reference",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"a17",text:"Sensitivity Labels : configurer et déployer pour emails, fichiers, sites",doc:"https://learn.microsoft.com/en-us/purview/sensitivity-labels",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"a18",text:"Information Barriers pour Teams/SharePoint (si requis)",doc:"https://learn.microsoft.com/en-us/purview/information-barriers"},
+  {id:"a19",text:"Insider Risk Management policies (si licence E5)",doc:"https://learn.microsoft.com/en-us/purview/insider-risk-management-policies"},
+  {id:"a20",text:"Communication Compliance (monitoring des communications)",doc:"https://learn.microsoft.com/en-us/purview/communication-compliance"},
+  {id:"a21",text:"Office 365 Management Activity API → forward logs vers SIEM",doc:"https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-reference",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"a22",text:"Comparer votre Secure Score aux benchmarks industrie",doc:"https://learn.microsoft.com/en-us/defender-xdr/microsoft-secure-score",blog:"https://exodata.io/microsoft-365-security-hardening-checklist/"},
+  {id:"a23",text:"Vérifier les nouvelles recommandations Secure Score pour MDE (Mars 2026)",doc:"https://learn.microsoft.com/en-us/defender-xdr/microsoft-secure-score",blog:"https://m365admin.handsontek.net/microsoft-secure-score-new-recommendations-microsoft-defender-endpoint-4/"}
+);
+
+// IoT & Mobile
+sections[11].items.push(
+  {id:"ai10",text:"Defender for IoT : Network Detection & Response (NDR) pour OT",doc:"https://learn.microsoft.com/en-us/defender-for-iot/organizations/overview"},
+  {id:"ai11",text:"Defender for IoT : OT sensors deployment pour réseaux industriels",doc:"https://learn.microsoft.com/en-us/defender-for-iot/organizations/ot-deploy/ot-deploy-path"}
+);
+
+
+// === React Component (plain JS, no JSX) ===
+const e = React.createElement;
+
+function App() {
+  const [checked, setChecked] = React.useState({});
+  const [expanded, setExpanded] = React.useState({});
+  const [filter, setFilter] = React.useState("all");
+  const [search, setSearch] = React.useState("");
+
+  const toggle = (id) => setChecked((p) => ({ ...p, [id]: !p[id] }));
+  const toggleSec = (id) => setExpanded((p) => ({ ...p, [id]: !p[id] }));
+  const expandAll = () => setExpanded(Object.fromEntries(sections.map((s) => [s.id, true])));
+  const collapseAll = () => setExpanded(Object.fromEntries(sections.map((s) => [s.id, false])));
+
+  const total = sections.reduce((a, s) => a + s.items.length, 0);
+  const done = Object.values(checked).filter(Boolean).length;
+  const pct = total > 0 ? (done / total) * 100 : 0;
+
+  const secProg = (s) => {
+    const d = s.items.filter((i) => checked[i.id]).length;
+    return { d, t: s.items.length, p: s.items.length > 0 ? (d / s.items.length) * 100 : 0 };
+  };
+
+  const q = search.toLowerCase();
+  const filtered = sections.map((s) => ({
+    ...s,
+    items: s.items.filter((i) => {
+      const fOk = filter === "done" ? checked[i.id] : filter === "todo" ? !checked[i.id] : true;
+      return fOk && (!q || i.text.toLowerCase().includes(q));
+    }),
+  })).filter((s) => s.items.length > 0);
+
+  const CheckSvg = () => e("svg", {width:"10",height:"10",viewBox:"0 0 12 12",fill:"none"},
+    e("path", {d:"M2.5 6L5 8.5L9.5 3.5",stroke:"white",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round"})
+  );
+
+  const DocIcon = () => e("svg", {width:"11",height:"11",viewBox:"0 0 16 16",fill:"none",style:{flexShrink:0}},
+    e("path", {d:"M6 3H3C2.45 3 2 3.45 2 4V13C2 13.55 2.45 14 3 14H12C12.55 14 13 13.55 13 13V10M10 2H14M14 2V6M14 2L7 9",stroke:"#38bdf8",strokeWidth:"1.5",strokeLinecap:"round",strokeLinejoin:"round"})
+  );
+
+  const BlogIcon = () => e("svg", {width:"11",height:"11",viewBox:"0 0 16 16",fill:"none",style:{flexShrink:0}},
+    e("path", {d:"M2 4L8 8L14 4M2 4V12C2 12.55 2.45 13 3 13H13C13.55 13 14 12.55 14 12V4M2 4C2 3.45 2.45 3 3 3H13C13.55 3 14 3.45 14 4",stroke:"#a78bfa",strokeWidth:"1.3",strokeLinecap:"round",strokeLinejoin:"round"})
+  );
+
+  // Stats badges
+  const stats = [
+    {v:total,l:"Points",c:"#38bdf8"},
+    {v:done,l:"Fait",c:"#22c55e"},
+    {v:total-done,l:"Restant",c:"#f97316"},
+    {v:sections.length,l:"Sections",c:"#8b5cf6"}
+  ];
+
+  // Filter buttons
+  const filters = [
+    {key:"all",label:"Tout"},
+    {key:"todo",label:"À faire"},
+    {key:"done",label:"Fait"}
+  ];
+
+  return e("div", null,
+    // Header
+    e("div", {style:{background:"linear-gradient(135deg,#1e3a5f 0%,#0d2137 50%,#162848 100%)",borderBottom:"1px solid rgba(56,189,248,0.15)",padding:"24px 24px 20px",position:"relative",overflow:"hidden"}},
+      // Glow
+      e("div", {style:{position:"absolute",top:0,right:0,width:280,height:280,background:"radial-gradient(circle,rgba(56,189,248,0.08) 0%,transparent 70%)",borderRadius:"50%",transform:"translate(30%,-50%)"}}),
+      e("div", {style:{position:"relative",zIndex:1}},
+        // Title row
+        e("div", {style:{display:"flex",alignItems:"center",gap:12,marginBottom:4}},
+          e("div", {style:{width:36,height:36,borderRadius:10,background:"linear-gradient(135deg,#38bdf8,#3b82f6)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:17,boxShadow:"0 0 20px rgba(56,189,248,0.3)"}}, "🛡"),
+          e("div", null,
+            e("h1", {style:{margin:0,fontSize:20,fontWeight:700,letterSpacing:"-0.02em",background:"linear-gradient(90deg,#e2e8f0,#94a3b8)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}, "Microsoft Defender XDR"),
+            e("div", {style:{fontSize:10,color:"#64748b",fontWeight:500,letterSpacing:"0.05em",textTransform:"uppercase"}}, "Checklist Ultime • "+total+" points • Docs + Blogs")
+          )
+        ),
+        // Stats
+        e("div", {style:{display:"flex",gap:10,marginTop:14,flexWrap:"wrap"}},
+          ...stats.map((s,i) => e("div", {key:i,style:{background:s.c+"12",borderRadius:8,padding:"5px 11px",border:"1px solid "+s.c+"25"}},
+            e("div", {style:{fontFamily:"'JetBrains Mono'",fontSize:17,color:s.c,fontWeight:700}}, s.v),
+            e("div", {style:{fontSize:9,color:"#64748b",textTransform:"uppercase"}}, s.l)
+          ))
+        ),
+        // Progress bar
+        e("div", {style:{marginTop:12}},
+          e("div", {style:{display:"flex",justifyContent:"space-between",marginBottom:4}},
+            e("span", {style:{fontSize:12,color:"#94a3b8"}}, "Progression"),
+            e("span", {style:{fontFamily:"'JetBrains Mono'",fontSize:12,color:"#38bdf8"}}, Math.round(pct)+"%")
+          ),
+          e("div", {style:{height:5,background:"rgba(255,255,255,0.06)",borderRadius:3,overflow:"hidden"}},
+            e("div", {style:{height:"100%",borderRadius:3,width:pct+"%",background:pct===100?"linear-gradient(90deg,#22c55e,#4ade80)":"linear-gradient(90deg,#3b82f6,#38bdf8)",transition:"width 0.4s",boxShadow:pct>0?"0 0 12px rgba(56,189,248,0.4)":"none"}})
+          )
+        ),
+        // Search
+        e("input", {type:"text",placeholder:"🔍 Rechercher parmi "+total+" points...",value:search,onChange:function(ev){setSearch(ev.target.value)},style:{width:"100%",padding:"8px 14px",borderRadius:8,marginTop:10,border:"1px solid rgba(255,255,255,0.1)",background:"rgba(0,0,0,0.3)",color:"#e2e8f0",fontSize:13,outline:"none",boxSizing:"border-box"}}),
+        // Filters
+        e("div", {style:{display:"flex",gap:8,marginTop:10,flexWrap:"wrap",alignItems:"center"}},
+          ...filters.map(function(f){return e("button",{key:f.key,onClick:function(){setFilter(f.key)},style:{padding:"4px 11px",borderRadius:6,border:"none",fontSize:11,fontWeight:600,cursor:"pointer",background:filter===f.key?"rgba(56,189,248,0.2)":"rgba(255,255,255,0.04)",color:filter===f.key?"#38bdf8":"#64748b"}},f.label)}),
+          e("div", {style:{flex:1}}),
+          e("button", {onClick:expandAll,style:{padding:"4px 9px",borderRadius:6,border:"none",fontSize:10,fontWeight:600,cursor:"pointer",background:"rgba(255,255,255,0.04)",color:"#64748b"}}, "▼ Ouvrir"),
+          e("button", {onClick:collapseAll,style:{padding:"4px 9px",borderRadius:6,border:"none",fontSize:10,fontWeight:600,cursor:"pointer",background:"rgba(255,255,255,0.04)",color:"#64748b"}}, "▲ Fermer")
+        )
+      )
+    ),
+    // Sections
+    e("div", {style:{padding:"12px 16px 40px"}},
+      ...filtered.map(function(sec) {
+        var orig = sections.find(function(s){return s.id===sec.id});
+        var sp = secProg(orig);
+        var isExp = !!expanded[sec.id];
+
+        return e("div", {key:sec.id,style:{marginBottom:10,background:"rgba(255,255,255,0.02)",border:sp.p===100?"1px solid rgba(34,197,94,0.2)":"1px solid rgba(255,255,255,0.06)",borderRadius:12,overflow:"hidden"}},
+          // Section header
+          e("button", {onClick:function(){toggleSec(sec.id)},style:{width:"100%",padding:"12px 14px",display:"flex",alignItems:"center",gap:10,background:sp.p===100?"rgba(34,197,94,0.04)":"none",border:"none",cursor:"pointer",color:"#e2e8f0",textAlign:"left"}},
+            e("span", {style:{fontSize:18}}, sec.icon),
+            e("div", {style:{flex:1}},
+              e("div", {style:{fontSize:13,fontWeight:600}},
+                sec.title,
+                sp.p===100 ? e("span", {style:{marginLeft:8,fontSize:11,color:"#22c55e"}}, "✓") : null
+              ),
+              e("div", {style:{display:"flex",alignItems:"center",gap:8,marginTop:3}},
+                e("div", {style:{flex:1,maxWidth:100,height:3,background:"rgba(255,255,255,0.06)",borderRadius:2}},
+                  e("div", {style:{height:"100%",borderRadius:2,width:sp.p+"%",background:sp.p===100?"#22c55e":"#3b82f6",transition:"width 0.3s"}})
+                ),
+                e("span", {style:{fontFamily:"'JetBrains Mono'",fontSize:10,color:"#64748b"}}, sp.d+"/"+sp.t)
+              )
+            ),
+            e("span", {style:{fontSize:10,color:"#475569",transform:isExp?"rotate(180deg)":"rotate(0deg)",transition:"transform 0.2s",display:"inline-block"}}, "▼")
+          ),
+          // Items
+          isExp ? e("div", {style:{padding:"0 6px 10px"}},
+            ...sec.items.map(function(item) {
+              var ic = !!checked[item.id];
+              return e("div", {key:item.id,style:{display:"flex",alignItems:"flex-start",gap:8,padding:"5px 8px",background:ic?"rgba(34,197,94,0.04)":"transparent",borderRadius:6}},
+                // Checkbox
+                e("button", {onClick:function(){toggle(item.id)},style:{width:18,height:18,minWidth:18,borderRadius:5,marginTop:1,padding:0,border:ic?"none":"2px solid #334155",background:ic?"linear-gradient(135deg,#22c55e,#16a34a)":"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",boxShadow:ic?"0 0 6px rgba(34,197,94,0.3)":"none"}},
+                  ic ? e(CheckSvg) : null
+                ),
+                // Text + links
+                e("div", {style:{flex:1}},
+                  e("span", {style:{fontSize:12,lineHeight:"1.5",color:ic?"#64748b":"#cbd5e1",textDecoration:ic?"line-through":"none"}}, item.text),
+                  e("div", {style:{display:"flex",gap:8,marginTop:2,flexWrap:"wrap"}},
+                    item.doc ? e("a", {href:item.doc,target:"_blank",rel:"noopener noreferrer",style:{display:"inline-flex",alignItems:"center",gap:3,fontSize:10,color:"#38bdf8",textDecoration:"none",opacity:0.8}}, e(DocIcon), "Docs") : null,
+                    item.blog ? e("a", {href:item.blog,target:"_blank",rel:"noopener noreferrer",style:{display:"inline-flex",alignItems:"center",gap:3,fontSize:10,color:"#a78bfa",textDecoration:"none",opacity:0.8}}, e(BlogIcon), "Blog") : null
+                  )
+                )
+              );
+            })
+          ) : null
+        );
+      })
+    )
+  );
+}
+
+// Render
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
